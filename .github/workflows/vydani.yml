@@ -1,0 +1,51 @@
+# Po nahrání značky v1.2.3 sestaví aplikaci a instalátor, vyzkouší je a zveřejní v Releases.
+name: Vydání
+on:
+  push:
+    branches: [main]   # jen sestavení a zkouška, bez zveřejnění
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  instalator:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Knihovny
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install -q -r backend\requirements-dev.txt
+          npm ci --prefix frontend
+      - name: Testy
+        working-directory: backend
+        run: ..\.venv\Scripts\python -m pytest -q -p no:cacheprovider tests
+      - name: Aplikace
+        shell: cmd
+        run: call build_exe.bat < nul
+      - name: Instalátor
+        run: |
+          $verze = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { '0.0.0' }
+          "VERZE=$verze" >> $env:GITHUB_ENV
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DVerze=$verze" instalator\svj-spravce.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Zkouška instalace
+        run: .\instalator\zkouska.ps1 "build\instalator\SVJ-Spravce-instalace-$env:VERZE.exe"
+      - name: Zveřejnění
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $f = "build\instalator\SVJ-Spravce-instalace-$env:VERZE.exe"
+          "$((Get-FileHash $f).Hash.ToLower())  $(Split-Path $f -Leaf)" | Set-Content "$f.sha256"
+          gh release create $env:GITHUB_REF_NAME $f "$f.sha256" --title "SVJ Správce $env:VERZE" --notes-file instalator\popis-vydani.md
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

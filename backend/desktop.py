@@ -29,13 +29,17 @@ def _find_project_dir() -> str:
 
     Ze zdrojáků: kořen projektu (nad backend/). Zabalená verze leží v
     <projekt>/aplikace/SVJ-Spravce/SVJ-Spravce.exe – data hledáme v nadřazených
-    složkách exe, jinak bereme <projekt> (o dvě úrovně výš). Lze přepsat SVJ_DATA_DIR.
+    složkách exe, jinak bereme <projekt> (o dvě úrovně výš). Verze z instalátoru má vedle
+    exe soubor instalovano.txt a data v %LOCALAPPDATA%\\SVJ Spravce\\data, aby je aktualizace
+    ani odinstalace programu nesmazala. Lze přepsat SVJ_DATA_DIR.
     """
     if os.environ.get("SVJ_DATA_DIR"):
         return os.path.abspath(os.environ["SVJ_DATA_DIR"])
     if not FROZEN:
         return os.path.dirname(BACKEND_DIR)
     exe_dir = os.path.dirname(os.path.abspath(sys.executable))
+    if os.path.isfile(os.path.join(exe_dir, "instalovano.txt")) and os.environ.get("LOCALAPPDATA"):
+        return os.path.join(os.environ["LOCALAPPDATA"], "SVJ Spravce", "data")
     candidate = exe_dir
     for _ in range(3):
         if os.path.isfile(os.path.join(candidate, "svj_data.db")):
@@ -84,6 +88,8 @@ def _single_instance() -> bool:
     """Zabrání dvojímu spuštění nad stejnou databází (zámek je vázaný na složku s daty)."""
     try:
         import hashlib
+        # Pevný název hlídá instalátor (AppMutex), aby nepřepisoval běžící aplikaci
+        ctypes.windll.kernel32.CreateMutexW(None, False, "Local\\SVJSpravceBezi")
         key = hashlib.sha1(os.path.normcase(os.path.abspath(PROJECT_DIR)).encode("utf-8")).hexdigest()[:16]
         ctypes.windll.kernel32.CreateMutexW(None, False, f"Local\\SVJSpravceDesktop-{key}")
         return ctypes.windll.kernel32.GetLastError() != 183  # ERROR_ALREADY_EXISTS

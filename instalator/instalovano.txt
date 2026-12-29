@@ -1,0 +1,1 @@
+Tento soubor říká aplikaci, že je nainstalovaná: data ukládá do %LOCALAPPDATA%\SVJ Spravce\data.

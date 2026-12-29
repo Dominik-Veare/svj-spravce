@@ -8,6 +8,17 @@ Hodí se pro dům s libovolným počtem jednotek a s účtem u kterékoli česk�
 
 ---
 
+## ⬇️ Instalace
+
+1. Na stránce [Releases](../../releases/latest) stáhněte `SVJ-Spravce-instalace-….exe` a spusťte ho. Práva správce nejsou potřeba.
+2. Instalátor není digitálně podepsaný. Když Windows zobrazí „Systém Windows ochránil váš počítač“, zvolte **Další informace → Přesto spustit**.
+
+Funguje ve Windows 10 a 11 (64 bitů) s Microsoft Edge WebView2, který ve většině počítačů už je. Novou verzi nainstalujte přes starou.
+
+Data jsou ve složce `%LOCALAPPDATA%\SVJ Spravce\data`. Otevřete ji z nabídky Start: **SVJ Správce → Složka s daty**. Při aktualizaci ani odinstalaci se nemažou.
+
+---
+
 ## 🏁 Začínáme
 
 1. **Nastavení → Údaje společenství:** zadejte IČO a načtěte název a adresu z ARES. Doplňte číslo účtu SVJ.
@@ -40,14 +51,14 @@ Platba za víc měsíců (čtvrtletní, roční, doplacení dluhu) se rozepíše
 
 ---
 
-## 🚀 Spuštění
+## 🚀 Spuštění ze zdrojových kódů
 **`spustit.bat`** otevře aplikaci ve vlastním okně, bez prohlížeče. Zavřením okna se ukončí.
 
 - Sestavená aplikace je `aplikace\SVJ-Spravce\SVJ-Spravce.exe` a nepotřebuje Python. Můžete si na ni vytvořit zástupce na ploše.
 - Sestavíte ji souborem **`build_exe.bat`** (potřebuje Python 3.12 s prostředím `.venv` a Node.js; prostředí připraví první spuštění `spustit.bat`). Po změně kódu sestavení zopakujte. Data se nebalí, zůstávají v této složce.
 - `spustit.bat` spustí `.exe`, a pokud ještě není sestavený, spustí aplikaci ze zdrojových kódů přes Python (a doinstaluje knihovny).
 - Vyžaduje Windows 10/11 s Microsoft Edge WebView2 (ve Windows 11 je součástí systému).
-- Data zůstávají v souboru `svj_data.db` v této složce, při každém spuštění se vytvoří záloha databáze i příloh do `zalohy/` (viz [Zálohy](#6--bezpečnost-a-lokální-zálohy)). Chyby se zapisují do `logs/aplikace.log`.
+- Data takto spuštěné aplikace zůstávají v souboru `svj_data.db` v této složce, při každém spuštění se vytvoří záloha databáze i příloh do `zalohy/` (viz [Zálohy](#6--bezpečnost-a-lokální-zálohy)). Chyby se zapisují do `logs/aplikace.log`.
 - Vyzkoušení na vymyšlených datech (skutečná data zůstanou stranou): `.venv\Scripts\python backend\tests\run_demo.py` spustí server na http://127.0.0.1:8765, s `--okno` okno aplikace.
 - Pro vývoj frontendu: backend `uvicorn main:app --port 8420` ve složce `backend/` a `npm run dev` ve `frontend/`.
 
@@ -106,7 +117,7 @@ Platba za víc měsíců (čtvrtletní, roční, doplacení dluhu) se rozepíše
 - Všechna data jsou uložena výhradně na vašem počítači v souboru `svj_data.db`.
 - **Automatická záloha při spuštění**: `zalohy/svj_data-*.db` (posledních 30) a `zalohy/archiv/` (všechny přílohy, i později smazané).
 - **Druhá kopie na jiném místě** (Nastavení → Zálohování): externí disk nebo složka OneDrive / Google Disku. Data se ukládají do podsložky `SVJ-Spravce-zaloha`. Když se kopie nedaří déle než 14 dní, aplikace na to upozorní.
-- **Obnova po ztrátě počítače**: zavřete aplikaci, nejnovější `svj_data-*.db` zkopírujte do složky aplikace jako `svj_data.db` a složku `archiv` vedle ní.
+- **Obnova po ztrátě počítače**: zavřete aplikaci, nejnovější `svj_data-*.db` zkopírujte do složky s daty jako `svj_data.db` a složku `archiv` vedle ní.
 - Tlačítko pro **export kompletní zálohy** do souboru JSON kdykoliv jedním kliknutím.
 - Možnost obnovy ze zálohy.
 
@@ -128,3 +139,9 @@ Platba za víc měsíců (čtvrtletní, roční, doplacení dluhu) se rozepíše
 - **Evidence a řešení závad**: termíny pro odstranění závad z revizních zpráv s tlačítkem pro vyřešení.
 - **Přikládání PDF zpráv a fotografií** přímo k jednotlivým revizím.
 - Možnost přímého propojení revize s fakturou ve Výdajích.
+
+---
+
+## 📄 Licence
+
+[MIT](LICENSE). Program můžete volně používat, upravovat i šířit. Je bez záruky.

@@ -1,0 +1,2 @@
+# cmd.exe potřebuje konce řádků CRLF i v ZIPu staženém z GitHubu
+*.bat text eol=crlf
