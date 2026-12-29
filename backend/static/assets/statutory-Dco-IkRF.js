@@ -1,0 +1,1 @@
+var e=e=>e?.statutory_body===`committee`,t=t=>e(t)?`předseda výboru`:`předseda společenství`,n=t=>e(t)?`předsedou výboru`:`předsedou společenství`,r=t=>e(t)?`výbor`:`předseda`;export{t as n,n as r,r as t};

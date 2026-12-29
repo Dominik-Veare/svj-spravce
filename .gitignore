@@ -1,0 +1,28 @@
+# Osobní data SVJ – NIKDY necommitovat
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+archiv/
+zalohy/
+*.json.bak
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+.snapshot-pred-upravami/
+logs/
+aplikace/
+build/
